@@ -1,0 +1,72 @@
+syntax = "proto3";
+
+package simple_raft;
+
+message LogEntry {
+    int32 term = 1;
+    string key = 2;
+    string value = 3;
+}
+
+message AppendEntryRequest {
+    int32 term = 1;
+    string leader_id = 2;
+    int64 prev_log_index = 3;
+    int32 prev_log_term = 4;
+    repeated LogEntry entries = 5;
+    int64 leader_commit = 6;
+}
+
+message AppendEntryResponse {
+    int32 term = 1;
+    bool success = 2;
+}
+
+message RequestVotesRequest {
+    int32 term = 1;
+    string candidate_id = 2;
+    int64 last_log_index = 3;
+    int32 last_log_term = 4;
+}
+
+message RequestVotesResponse {
+    int32 term = 1;
+    bool vote_granted = 2;
+}
+
+message WriteRequest {
+    string key = 1;
+    string value = 2;
+}
+
+message WriteResponse {
+    bool success = 1;
+    string leader_id = 2;
+}
+
+message ReadRequest {
+    string key = 1;
+}
+
+message ReadResponse {
+    string value = 1;
+    string leader_id = 2;
+}
+
+message RaftMessage {
+    oneof payload {
+        AppendEntryRequest append_entry_request = 1;
+        AppendEntryResponse append_entry_response = 2;
+        RequestVotesRequest request_votes_request = 3;
+        RequestVotesResponse request_votes_response = 4;
+        WriteRequest write_request = 5;
+        WriteResponse write_response = 6;
+        ReadRequest read_request = 7;
+        ReadResponse read_response = 8;
+    }
+    int32 replica_id = 9;
+}
+
+service Raft {
+    rpc Connect(stream RaftMessage) returns (stream RaftMessage);
+}
