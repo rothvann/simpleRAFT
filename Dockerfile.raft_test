@@ -1,0 +1,39 @@
+# Test runner image
+# Build stage
+FROM ubuntu:22.04 AS build
+
+RUN apt-get update && \
+    apt-get install -y --no-install-recommends \
+      build-essential \
+      ca-certificates \
+      curl \
+      git && \
+    rm -rf /var/lib/apt/lists/*
+
+ARG TARGETARCH
+RUN curl -fsSL "https://github.com/bazelbuild/bazelisk/releases/latest/download/bazelisk-linux-${TARGETARCH}" \
+    -o /usr/local/bin/bazel && chmod +x /usr/local/bin/bazel
+
+WORKDIR /workspace
+COPY . .
+
+RUN --mount=type=cache,target=/root/.cache/bazel \
+    bazel build //tests:raft_state_test && \
+    BAZEL_BIN=$(bazel info bazel-bin) && \
+    mkdir -p /out && \
+    cp "$BAZEL_BIN/tests/raft_state_test" /out/ && \
+    find "$BAZEL_BIN" -name "*.so" -exec cp {} /out/ \;
+
+# Runtime stage
+FROM ubuntu:22.04
+
+RUN apt-get update && \
+    apt-get install -y --no-install-recommends ca-certificates && \
+    rm -rf /var/lib/apt/lists/*
+
+WORKDIR /app
+COPY --from=build /out/raft_state_test /app/raft_state_test
+COPY --from=build /out/*.so /usr/local/lib/
+RUN ldconfig
+
+ENTRYPOINT ["/app/raft_state_test"]

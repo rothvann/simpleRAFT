@@ -1,7 +1,5 @@
 #include "src/client/raft_client.h"
 
-#include <grpcpp/grpcpp.h>
-
 #include <iostream>
 #include <optional>
 #include <string>
@@ -9,33 +7,31 @@
 namespace {
 
 struct Args {
-  std::string addr;
   std::string op;
   std::string key;
   std::string value;
 };
 
 void printUsage() {
-  std::cerr << "Usage: raft_client <addr> <read|write> <key> [value]\n";
+  std::cerr << "Usage: raft_client <read|write> <key> [value]\n";
 }
 
 std::optional<Args> parseArgs(int argc, char** argv) {
-  if (argc < 4) {
+  if (argc < 3) {
     return std::nullopt;
   }
   Args args;
-  args.addr = argv[1];
-  args.op = argv[2];
-  args.key = argv[3];
-  if (argc >= 5) {
-    args.value = argv[4];
+  args.op = argv[1];
+  args.key = argv[2];
+  if (argc >= 4) {
+    args.value = argv[3];
   }
   return args;
 }
 
 int handleWrite(simple_raft::RaftClient& client, const Args& args) {
   if (args.value.empty()) {
-    std::cerr << "Usage: raft_client <addr> write <key> <value>\n";
+    std::cerr << "Usage: raft_client write <key> <value>\n";
     return 1;
   }
   std::string leader;
@@ -73,9 +69,7 @@ int main(int argc, char** argv) {
     return 1;
   }
 
-  auto channel =
-      grpc::CreateChannel(args->addr, grpc::InsecureChannelCredentials());
-  simple_raft::RaftClient client(channel);
+  simple_raft::RaftClient client;
 
   if (args->op == "write") {
     return handleWrite(client, *args);
