@@ -14,7 +14,7 @@ store. It focuses on clarity and approachability over completeness.
 - Snapshotting
 - Cluster membership changes
 - Persistence / durable log
-- 
+  
 These are intentionally omitted to keep the implementation small and easy to
 follow.
 
