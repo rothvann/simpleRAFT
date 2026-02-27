@@ -48,10 +48,6 @@ spec:
                   fieldPath: metadata.namespace
             - name: RAFT_PORT
               value: "50051"
-            - name: REPLICA_ID
-              valueFrom:
-                fieldRef:
-                  fieldPath: metadata.labels['apps.kubernetes.io/pod-index']
             - name: RAFT_ID
               valueFrom:
                 fieldRef:

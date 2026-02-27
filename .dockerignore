@@ -1,0 +1,5 @@
+.sl/
+.DS_Store
+bazel-*
+Dockerfile*
+scripts/
