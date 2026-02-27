@@ -14,6 +14,7 @@ store. It focuses on clarity and approachability over completeness.
 - Snapshotting
 - Cluster membership changes
 - Persistence / durable log
+- 
 These are intentionally omitted to keep the implementation small and easy to
 follow.
 
@@ -28,5 +29,7 @@ follow.
 
 **Running (High Level)**
 - Kubernetes via k3d scripts: `scripts/k3d_reset_and_verify.sh`,
-  `scripts/run_raft_client.sh`
+  `scripts/run_raft_client.sh`,
+  `scripts/run_raft_tests.sh`
 - Local build via Bazel or Dockerfiles
+- This does not build on MACOS Tahoe! The grpc build step strips the LC_UUID right now and tahoe is strict about this.
